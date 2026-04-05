@@ -1,0 +1,61 @@
+version: "3.9"
+
+services:
+  mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile.mcp
+    env_file:
+      - .env
+    environment:
+      MCP_SERVER_HOST: 0.0.0.0
+      MCP_SERVER_PORT: 3333
+      MCP_SERVER_URL: http://mcp:3333/mcp
+      DATA_DIR: /app/data
+      SQL_DB_PATH: /app/data/sql/northwind.db
+      CHROMA_DB_PATH: /app/data/rag/chroma_db
+      PDF_DIR: /app/data/rag/pdfs
+      MEMORY_DB_PATH: /app/runtime/memory.db
+      SESSIONS_DB_PATH: /app/runtime/sessions.db
+    ports:
+      - "3333:3333"
+    volumes:
+      - ./data:/app/data
+      - mcp_runtime:/app/runtime
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; s = socket.socket(); s.settimeout(2); s.connect(('127.0.0.1', 3333)); s.close()"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  streamlit:
+    build:
+      context: .
+      dockerfile: Dockerfile.streamlit
+    env_file:
+      - .env
+    environment:
+      MCP_SERVER_URL: http://mcp:3333/mcp
+      DATA_DIR: /app/data
+      SQL_DB_PATH: /app/data/sql/northwind.db
+      CHROMA_DB_PATH: /app/data/rag/chroma_db
+      PDF_DIR: /app/data/rag/pdfs
+      MEMORY_DB_PATH: /app/runtime/memory.db
+      SESSIONS_DB_PATH: /app/runtime/sessions.db
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data
+      - streamlit_runtime:/app/runtime
+    depends_on:
+      mcp:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=5)"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mcp_runtime:
+  streamlit_runtime:

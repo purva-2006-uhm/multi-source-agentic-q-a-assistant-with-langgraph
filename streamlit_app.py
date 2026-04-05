@@ -13,6 +13,7 @@ sys.path.append(os.getcwd())
 from app.graph.workflow import build_workflow
 from app.tools.rag.rag_tool import build_vector_store, PDF_DIR
 from app.memory.session_store import SessionStore
+from app.config import get_mcp_server_url
 
 st.set_page_config(page_title="Agentic Q&A Assistant", page_icon="🧠", layout="wide")
 
@@ -68,6 +69,7 @@ if "memory" not in st.session_state:
 # ---------------- SIDEBAR ----------------
 with st.sidebar:
     st.title("⚙️ Controls")
+    st.caption(f"MCP Endpoint: {get_mcp_server_url()}")
     
     # --- Session Management (Save/Load) ---
     with st.expander("💾 Session Management", expanded=True):
@@ -138,8 +140,15 @@ with st.sidebar:
                         target_path = PDF_DIR / uploaded_file.name
                         with open(target_path, "wb") as f:
                             f.write(uploaded_file.getbuffer())
-                    build_vector_store()
-                    st.success(f"Ingested {len(uploaded_files)} files!")
+                    try:
+                        build_vector_store()
+                        st.success(f"Ingested {len(uploaded_files)} files!")
+                    except Exception as exc:
+                        st.error(
+                            "Document ingestion failed. Ensure OCR dependencies are installed "
+                            "(Tesseract + Poppler) and then retry.\n\n"
+                            f"Details: {exc}"
+                        )
             else:
                 st.warning("Upload files first.")
 
@@ -176,7 +185,25 @@ if prompt := st.chat_input("Ask about sales or medical research..."):
     with st.chat_message("assistant"):
         with st.spinner("Thinking..."):
             # Run graph with current memory
-            result = asyncio.run(run_graph(prompt, st.session_state.memory))
+            try:
+                result = asyncio.run(run_graph(prompt, st.session_state.memory))
+            except Exception as exc:
+                result = {
+                    "final_answer": (
+                        "I could not process your request because backend services are unavailable. "
+                        "Please ensure the MCP server is running and Ollama is reachable.\n\n"
+                        f"Details: {exc}"
+                    ),
+                    "citations": [],
+                    "route": "ERROR",
+                }
+
+            if not isinstance(result, dict):
+                result = {
+                    "final_answer": str(result),
+                    "citations": [],
+                    "route": "UNKNOWN",
+                }
             
             answer = result.get("final_answer", "I encountered an error processing your request.")
             sources = result.get("citations", [])

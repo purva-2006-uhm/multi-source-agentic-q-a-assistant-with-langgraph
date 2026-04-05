@@ -3,10 +3,11 @@
 from langchain_ollama import ChatOllama
 from langchain_core.messages import HumanMessage, SystemMessage
 
+from app.config import ollama_kwargs
+
 
 llm = ChatOllama(
-    model="kimi-k2.5:cloud",
-    temperature=0
+    **ollama_kwargs("GUARDRAIL_MODEL", "kimi-k2.5:cloud")
 )
 
 ALLOW_TOPICS = [

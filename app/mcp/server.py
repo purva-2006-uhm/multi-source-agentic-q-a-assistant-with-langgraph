@@ -1,5 +1,6 @@
 from fastmcp import FastMCP
 
+from app.config import get_mcp_server_host, get_mcp_server_port
 from app.tools.sql.sql_tool import run_sql_agent
 from app.tools.rag.rag_tool import run_rag_agent
 
@@ -23,4 +24,8 @@ def document_search(question: str) -> dict:
 
 
 if __name__ == "__main__":
-    mcp.run(transport="http", host="127.0.0.1", port=3333)
+    mcp.run(
+        transport="http",
+        host=get_mcp_server_host(),
+        port=get_mcp_server_port(),
+    )

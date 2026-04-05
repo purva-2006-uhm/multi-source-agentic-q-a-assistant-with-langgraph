@@ -212,4 +212,102 @@ Together they form a **clean control plane + execution plane architecture** suit
 
 ---
 
+## Run Locally
+
+### 1. Create Environment
+
+```bash
+python -m venv .venv
+# Windows
+.venv\Scripts\activate
+# Linux/macOS
+# source .venv/bin/activate
+
+pip install -r requirements.txt
+```
+
+### 2. Prepare Runtime Config
+
+```bash
+# Windows
+copy .env.template .env
+# Linux/macOS
+# cp .env.template .env
+```
+
+If your model server is not local, set `OLLAMA_BASE_URL` in `.env` accordingly.
+
+### 3. Start Services (two terminals)
+
+Terminal A:
+
+```bash
+python app/mcp/server.py
+```
+
+Terminal B:
+
+```bash
+streamlit run streamlit_app.py
+```
+
+Open `http://localhost:8501`.
+
+---
+
+## Docker Compose (Production-Oriented, External Ollama)
+
+This repository includes:
+
+* `Dockerfile.mcp`
+* `Dockerfile.streamlit`
+* `docker-compose.yml`
+* `.env.template`
+
+### 1. Configure Environment
+
+```bash
+# Windows
+copy .env.template .env
+# Linux/macOS
+# cp .env.template .env
+```
+
+Set `OLLAMA_BASE_URL` to your external model server endpoint.
+
+### 2. Build and Run
+
+```bash
+docker compose up --build
+```
+
+### 3. Endpoints
+
+* Streamlit UI: `http://localhost:8501`
+* MCP HTTP endpoint: `http://localhost:3333/mcp`
+
+### 4. Persistent Data
+
+Compose mounts keep runtime data persistent:
+
+* `./data` -> `/app/data`
+* named volume `mcp_runtime` -> `/app/runtime`
+* named volume `streamlit_runtime` -> `/app/runtime`
+
+---
+
+## Configuration Notes
+
+The app now supports environment-driven configuration for:
+
+* MCP host/port/url
+* SQL/RAG data paths
+* session/memory DB paths
+* embedding model
+* all Ollama model names
+
+See `.env.template` for full variable names and defaults.
+
+---
+
 **Built with LangGraph • MCP • Streamlit • SQL • RAG**

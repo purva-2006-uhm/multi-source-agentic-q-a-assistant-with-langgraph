@@ -1,9 +1,10 @@
 from langchain_ollama import ChatOllama
 from langchain_core.messages import SystemMessage, HumanMessage
 
+from app.config import ollama_kwargs
+
 llm = ChatOllama(
-    model="qwen2.5:1.5b",
-    temperature=0
+    **ollama_kwargs("ANSWER_SYNTH_MODEL", "qwen2.5:1.5b")
 )
 
 SQL_SYSTEM_PROMPT = """

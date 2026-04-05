@@ -1,9 +1,11 @@
 import json
 from fastmcp.client import Client
 
+from app.config import get_mcp_server_url
+
 class MCPClient:
     def __init__(self):
-        self.url = "http://127.0.0.1:3333/mcp"
+        self.url = get_mcp_server_url()
         self.client = Client(self.url)
 
     async def connect(self):
@@ -19,10 +21,16 @@ class MCPClient:
             await self.client.__aenter__()
 
     async def call_tool(self, tool_name: str, params: dict):
-        # Ensure connection is active for the current event loop
-        await self.connect()
-
-        result = await self.client.call_tool(tool_name, params)
+        try:
+            # Ensure connection is active for the current event loop.
+            await self.connect()
+            result = await self.client.call_tool(tool_name, params)
+        except Exception as exc:
+            return {
+                "error": f"MCP tool call failed: {exc}",
+                "tool": tool_name,
+                "params": params,
+            }
 
         # Normalize result to dict
         if hasattr(result, "content") and result.content:

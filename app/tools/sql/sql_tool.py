@@ -5,19 +5,19 @@
 # =========================
 import re
 import sqlite3
-from pathlib import Path
 
 import sqlparse
 from sqlalchemy import create_engine
 from langchain_community.utilities import SQLDatabase
 from langchain_ollama import ChatOllama
 
+from app.config import get_sql_db_path, ollama_kwargs
 from app.observability.logger import get_logger
 
 # =========================
 # Config
 # =========================
-DB_PATH = Path("data/sql/northwind.db")
+DB_PATH = get_sql_db_path()
 
 INCLUDE_TABLES = [
     "Categories",
@@ -47,8 +47,7 @@ db = SQLDatabase(
 # LLM (local, low-RAM)
 # =========================
 llm = ChatOllama(
-    model="kimi-k2.5:cloud",   # or phi3:mini
-    temperature=0
+    **ollama_kwargs("SQL_AGENT_MODEL", "kimi-k2.5:cloud")
 )
 
 

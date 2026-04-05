@@ -3,29 +3,27 @@
 # =========================
 # Imports
 # =========================
-from pathlib import Path
-import tempfile
 from typing import List
+from pathlib import Path
 
 import pytesseract
 from pdf2image import convert_from_path
-from unstructured.partition.pdf import partition_pdf
 import logging
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_chroma import Chroma
 
+from app.config import get_chroma_db_dir, get_embedding_model, get_pdf_dir
 from app.observability.logger import get_logger
 
 # =========================
 # Config
 # =========================
-BASE_DIR = Path(__file__).resolve().parents[3]
-PDF_DIR = BASE_DIR / "data" / "rag" / "pdfs"
-CHROMA_DIR = BASE_DIR / "data" / "rag" / "chroma_db"
+PDF_DIR = get_pdf_dir()
+CHROMA_DIR = get_chroma_db_dir()
 
-EMBED_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+EMBED_MODEL = get_embedding_model()
 
 
 logging.getLogger("transformers").setLevel(logging.ERROR)

@@ -2,11 +2,11 @@ import sqlite3
 import json
 from datetime import datetime
 from pathlib import Path
-import os
 
-# Ensure we use an absolute path for the DB to avoid CWD issues
-BASE_DIR = Path(os.getcwd())
-DB_PATH = BASE_DIR / "memory.db"
+from app.config import get_memory_db_path
+
+DB_PATH = get_memory_db_path()
+DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 class MemoryStore:
     def __init__(self):
@@ -16,7 +16,7 @@ class MemoryStore:
 
     def _init_db(self):
         cur = self.conn.cursor()
-        schema_path = BASE_DIR / "app" / "memory" / "schema.sql"
+        schema_path = Path(__file__).resolve().parent / "schema.sql"
         if not schema_path.exists():
             raise FileNotFoundError(f"Schema file not found at {schema_path}")
             

@@ -14,4 +14,4 @@ for q in queries:
         "history": []
     })
     print("\nQUESTION:", q)
-    print("RESPONSE:", result["response"])
+    print("RESPONSE:", result.get("final_answer", result.get("response")))

@@ -1,13 +1,12 @@
 import json
 import sqlite3
 from datetime import datetime
-from pathlib import Path
-import os
 import streamlit as st
 
-# Ensure robust path handling 
-BASE_DIR = Path(os.getcwd())
-DB_PATH = BASE_DIR / "sessions.db"
+from app.config import get_sessions_db_path
+
+DB_PATH = get_sessions_db_path()
+DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 class SessionStore:
     def __init__(self):
@@ -28,7 +27,10 @@ class SessionStore:
 
     def save_session(self, session_id: str, name: str, data: dict):
         """Save the full session state (chat history + memory)"""
-        if not data.get("chat_history") and not data.get("memory"):
+        has_messages = bool(data.get("messages") or data.get("chat_history"))
+        has_memory = bool(data.get("memory"))
+
+        if not has_messages and not has_memory:
             st.warning("Cannot save empty session.")
             return
 

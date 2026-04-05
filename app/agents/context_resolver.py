@@ -1,9 +1,10 @@
 from langchain_ollama import ChatOllama
 from langchain_core.messages import SystemMessage, HumanMessage
 
+from app.config import ollama_kwargs
+
 llm = ChatOllama(
-    model="kimi-k2.5:cloud",
-    temperature=0
+    **ollama_kwargs("CONTEXT_RESOLVER_MODEL", "kimi-k2.5:cloud")
 )
 
 RESOLVER_PROMPT = """

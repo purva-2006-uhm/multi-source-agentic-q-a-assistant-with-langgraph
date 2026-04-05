@@ -63,6 +63,14 @@ def supervisor_node(state: AgentState) -> AgentState:
         return state
 
     route = route_query(state["question"], state["history"])
+    if route == "REJECT":
+        return {
+            **state,
+            "route": "REJECT",
+            "final_answer": "Sorry, this question is outside the system scope. I can help with Northwind business data or Lassa fever research.",
+            "citations": []
+        }
+
     return {**state, "route": route}
 
 

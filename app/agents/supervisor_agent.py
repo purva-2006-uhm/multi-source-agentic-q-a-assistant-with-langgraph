@@ -3,13 +3,14 @@
 from langchain_ollama import ChatOllama
 from langchain_core.messages import HumanMessage, SystemMessage
 
+from app.config import ollama_kwargs
+
 
 # =========================
 # LLM Setup
 # =========================
 llm = ChatOllama(
-    model="kimi-k2.5:cloud",
-    temperature=0
+    **ollama_kwargs("SUPERVISOR_MODEL", "kimi-k2.5:cloud")
 )
 
 
